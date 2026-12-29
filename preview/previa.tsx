@@ -5,6 +5,7 @@ import { Central } from "../components/Central";
 import { Dossie, SairRapido } from "../components/Dossie";
 import { Decifrar, Diario, Ensaio } from "../components/Ferramentas";
 import { DuasVersoes, Intuicao, Mandar } from "../components/Ferramentas2";
+import { Missoes } from "../components/Missoes";
 import { Historico, type ItemHistorico } from "../components/Historico";
 import { Inicio } from "../components/Inicio";
 import { Rodape, Seta, Topo } from "../components/Pecas";
@@ -18,6 +19,8 @@ import { PLANOS, type Plano } from "../lib/config";
 import { relatorio } from "../lib/motor";
 import type { Respostas } from "../lib/quiz";
 import { GANCHOS, relatorioRelacao, type Nota } from "../lib/relacao";
+import { hoje } from "../lib/ferramentas";
+import { missoes, type Feita } from "../lib/missoes";
 import type { Teste } from "../lib/testes";
 declare const VIDEOS_PREVIA: Record<string, string>, FOTO_EX: string, FOTO_RELACAO: string;
 
@@ -37,6 +40,7 @@ function App() {
   const [atual, setAtual] = useState(EXEMPLOS[0]);
   const [plano, setPlano] = useState<Plano>("premium");
   const [notas, setNotas] = useState<Record<string, Nota[]>>({ "ex-r": [{ tipo: "sei", texto: "Na terça ele chegou às 23h e não avisou" }, { tipo: "percebo", texto: "Ele parece distante no jantar" }, { tipo: "esclarecer", texto: "Por que o horário do trabalho mudou?" }] });
+  const [feitas, setFeitas] = useState<Record<string, Feita[]>>({});
   const [aviso, setAviso] = useState("");
   const rel = teste === "relacao";
   const ir = (t: Tela) => { setTela(t); scrollTo(0, 0); };
@@ -69,7 +73,7 @@ function App() {
     {tela === "ajuda" && <main className="estreito quiz"><Seguranca /></main>}
     {tela === "pagar" && <main className="estreito quiz pilha"><h1>Aqui abre o checkout da Cakto</h1><p>Plano {PLANOS[plano].nome}, R$ {PLANOS[plano].preco}. No site publicado, o sistema abre sozinho quando a Cakto confirma o pagamento.</p>
       <button className="cta" onClick={() => ir("central")}><span>Simular pagamento aprovado</span><Seta /></button><div><button className="bt liso" onClick={() => ir("inicio")}>Voltar</button></div></main>}
-    {tela === "completo" && (rel ? <CompletoDaRelacao r={relatorioRelacao(atual.respostas, plano)} acoes={<>{pdf}<a className="bt" href="/painel">Voltar à central</a></>} dossie={plano === "premium" && <Dossie key={atual.id} inicial={notas[atual.id] ?? []} salvar={async (n) => setNotas((x) => ({ ...x, [atual.id]: n }))} />} />
+    {tela === "completo" && (rel ? <CompletoDaRelacao r={relatorioRelacao(atual.respostas, plano)} acoes={<>{pdf}<a className="bt" href="/painel">Voltar à central</a></>} missao={<Missoes key={`${atual.id}${plano}`} semEspera lista={missoes(atual.respostas)} inicial={feitas[atual.id] ?? []} plano={plano} hoje={hoje()} subir={comprar("premium", "Liberar o Premium")} salvar={async (r) => setFeitas((x) => ({ ...x, [atual.id]: [...(x[atual.id] ?? []), { r, dia: hoje() }] }))} />} dossie={plano === "premium" && <Dossie key={atual.id} inicial={notas[atual.id] ?? []} salvar={async (n) => setNotas((x) => ({ ...x, [atual.id]: n }))} />} />
       : <ResultadoCompleto r={relatorio(atual.respostas, plano)} acoes={pdf} />)}
     {tela === "central" && <main className="larg quiz pilha g"><h1>Por onde você quer começar?</h1><Central plano={plano} livres={1} foco={teste} />
       <section className="pilha" id="mapas"><h2>Suas análises</h2><p className="mini">As duas mais antigas são exemplos.</p><Historico itens={itens} abrir={(id, c) => <button onClick={() => abrir(id)}>{c}</button>} /></section></main>}

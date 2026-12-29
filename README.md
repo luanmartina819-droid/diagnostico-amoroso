@@ -11,11 +11,12 @@ Sistema pago sobre relacionamento. Nada do sistema aparece antes da confirmaçã
 | Ponto de virada (mapa) ou Minha ex | 1 análise | Ilimitado |
 | Intuição ou medo? | Sim | Sim |
 | Decifrar mensagem | Sim | Sim |
+| Quem está tentando? (missões) | 1 missão | 7 missões |
 | Duas versões | Não | Sim |
 | Antes de mandar | Não | Sim |
 | Ensaiar a conversa | Não | Sim |
 | Diário | Não | Sim |
-| Dossiê, roteiro e plano de 7 dias | Não | Sim |
+| Dossiê e roteiro da conversa | Não | Sim |
 
 As duas páginas usam as mesmas ofertas da Cakto.
 
@@ -46,6 +47,7 @@ Feito em Next.js, com Supabase (banco), Resend (e-mail) e Vercel (hospedagem).
 | Preços e nome | `lib/config.ts` (o valor cobrado é o da Cakto) |
 | Perguntas, pontos e leitura dos sinais | `lib/quiz.ts` |
 | Cenas, mapa e as 17 frases de entrada | `lib/relacao.ts` |
+| As 7 missões | `lib/missoes.ts` |
 | Mensagens, simulador e diário | `lib/ferramentas.ts` |
 | Faixas, regras, plano de 7 dias e mensagens | `lib/motor.ts` |
 | Página inicial e dúvidas | `components/Inicio.tsx` |

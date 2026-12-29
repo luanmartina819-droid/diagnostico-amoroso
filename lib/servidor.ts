@@ -4,10 +4,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NOME, type Plano } from "./config";
 import type { Respostas } from "./quiz";
+import type { Feita } from "./missoes";
 import type { Nota } from "./relacao";
 import { ehTeste, type Teste } from "./testes";
 
-export type Analise = { id: string; email: string; teste: Teste; respostas: Respostas; anotacoes: Nota[]; criado_em: string };
+export type Analise = { id: string; email: string; teste: Teste; respostas: Respostas; anotacoes: Nota[]; missoes: Feita[]; criado_em: string };
 
 export function env(nome: string) {
   const v = process.env[nome];

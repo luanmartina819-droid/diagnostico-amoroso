@@ -5,6 +5,7 @@ create table if not exists public.da_analises (
   email text not null,                 -- e-mail da compra
   teste text not null default 'ex' check (teste in ('ex','relacao')),
   respostas jsonb not null,
+  missoes jsonb not null default '[]',    -- missões feitas em "Quem está tentando?"
   anotacoes jsonb not null default '[]',  -- dossiê do teste de relacionamento
   criado_em timestamptz not null default now()
 );

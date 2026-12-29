@@ -13,6 +13,7 @@ const Preso = () => <p className="tranca"><Cadeado /><i /><i /></p>;
 const TELAS: { nome: string; texto: string; premium?: boolean; tela: ReactNode }[] = [
   { nome: "O mapa do ponto de virada", texto: "Você descobre em que época as coisas mudaram e o que veio primeiro.", tela: <><Mapa marcas={EXEMPLO} virada={2} /><p className="tit">4 das 6 mudanças começaram na mesma época</p></> },
   { nome: "Três cartas para abrir", texto: "No começo você dá um palpite. No fim, vira a carta e vê se acertou.", tela: <><p className="tit">Abra suas cartas</p><p className="cartinha ab">Seu palpite estava certo?<small>Não foi o que você pensava…</small></p><p className="cartinha">O que veio primeiro?<small>Toque para abrir</small></p><p className="cartinha">Pode ser outra coisa?<small>Toque para abrir</small></p></> },
+  { nome: "Quem está tentando?", texto: "Sete missões, uma por dia. Você faz, volta e conta, e o placar mostra o esforço dele.", premium: true, tela: <><div className="missao fechada"><span>Missão 3</span><b>Sua carta de hoje chegou</b><small>Toque para virar</small></div><div className="placar"><p><b>1</b> de 2</p><p>vez em que ele se aproximou</p></div></> },
   { nome: "O decifrador de mensagens", texto: "Toque na frase que ele mandou. Veja três leituras e o que responder.", tela: <><p className="tit">O que ele quis dizer?</p><p className="fala-ele">depois a gente conversa</p><p><b>Pode ser</b></p><Preso /><Preso /><Preso /></> },
   { nome: "Intuição ou medo?", texto: "Oito toques mostram se a sua dúvida se apoia em fato ou em medo.", tela: <><p className="tit">São os dois ao mesmo tempo</p><div className="linha"><b>Fato</b><span>6 de 8</span><Barra v={6} max={8} /></div><div className="linha"><b>Medo</b><span>5 de 8</span><Barra v={5} max={8} /></div><p className="tit" style={{ marginTop: 14 }}>O que fazer agora</p><Preso /></> },
   { nome: "Duas versões", texto: "Coloque lado a lado o que ele contou em dias diferentes. O sistema marca o que não bate.", premium: true, tela: <><p className="tit">2 de 3 pontos não batem</p><div className="par difere"><p><b>Onde</b><em>Não bate</em></p><p>no trabalho</p><p>na casa do irmão</p></div><div className="par difere"><p><b>Voltou</b><em>Não bate</em></p><p>22h</p><p>quase meia-noite</p></div></> },
@@ -29,13 +30,14 @@ const ENTREGAS: [string, string, boolean][] = [
   ["Relatório em PDF", "para guardar e reler com calma", false], ["10 mensagens decifradas", "três leituras e uma resposta para cada", false],
   ["Teste Intuição ou medo?", "quanto da dúvida é fato", false], ["Comparador de versões", "marca o que não bate na história dele", true],
   ["Conferência de mensagem", "como o textão vai soar antes de mandar", true], ["9 momentos de treino", "ele foge, se irrita ou nega, e você responde", true],
-  ["Roteiro da conversa", "feito com as suas respostas", true], ["Plano de 7 dias", "um passo por dia", true],
+  ["Roteiro da conversa", "feito com as suas respostas", true], ["7 missões: quem está tentando?", "uma por dia, com o placar do esforço dele", true],
   ["Diário e dossiê", "o que você sabe, percebe e falta esclarecer", true], ["Mapas ilimitados", "refaça e compare com o anterior", true],
 ];
 const DOIS = "No Básico e no Premium", SO = "No Premium";
 /** Situação, ferramenta, como usar e em qual plano vem. */
 const CASOS: [string, string, string[], string][] = [
   ["Ele mudou e eu não sei quando começou", "Ponto de virada", ["Dê um palpite sobre o que mudou primeiro.", "Passe por 16 cenas e marque o que é novo.", "Veja no mapa quais mudanças começaram juntas."], DOIS],
+  ["Quero saber se ele também está tentando", "Quem está tentando?", ["Vire a carta do dia depois do seu mapa.", "Faça a missão na vida real.", "Volte, conte o que aconteceu e veja o placar."], "A primeira no Básico, as 7 no Premium"],
   ["Não sei se é coisa da minha cabeça", "Intuição ou medo?", ["Pense na dúvida que não sai da sua cabeça.", "Responda oito frases com um toque.", "Veja quanto é fato, quanto é medo e o que fazer."], DOIS],
   ["Ele mandou uma mensagem estranha", "Decifrar mensagem", ["Toque na frase mais parecida com a dele.", "Abra as três leituras, uma por vez.", "Use a resposta sugerida, do seu jeito."], DOIS],
   ["Ele contou a história de dois jeitos", "Duas versões", ["Anote o que ele disse na primeira vez.", "Anote o que ele disse depois.", "Veja o que não bate e como perguntar sem acusar."], SO],
@@ -63,7 +65,7 @@ export function InicioRelacao({ foto, titulo, texto, comprar }: { foto: string; 
       <div className="telas cenas" tabIndex={0} role="region" aria-label="Cenas em vídeo">{CENAS.map(([n, t, d]) => <article key={n}><Cena nome={n} descricao={d} /><h3>{t}</h3></article>)}</div></section>
     <section className="faixa noite"><div className="estreito pilha g"><h2>Tem coisa que não bate</h2><Versoes acao={comprar("premium", `Quero descobrir, R$ ${PLANOS.premium.preco}`, "bt forte")} /></div></section>
     <section className="faixa clara"><div className="larg pilha g"><h2>Qual dessas você já recebeu?</h2><Toque acao={comprar("premium", `Destrancar por R$ ${PLANOS.premium.preco}`, "bt")} /></div></section>
-    <section className="faixa pilha g"><div className="larg pilha"><h2>Um sistema com 8 ferramentas</h2><p className="lide">Todas trabalham com o que você viveu. Abrem na hora em que o pagamento é confirmado.</p></div>
+    <section className="faixa pilha g"><div className="larg pilha"><h2>Um sistema com 9 ferramentas</h2><p className="lide">Todas trabalham com o que você viveu. Abrem na hora em que o pagamento é confirmado.</p></div>
       <div className="telas" tabIndex={0} role="region" aria-label="Telas do sistema">{TELAS.map((t) => <article key={t.nome}><div className="fone" aria-hidden="true">{t.tela}</div><div><h3>{t.nome}</h3><p>{t.texto}</p><span className="so">{t.premium ? "No Premium" : "No Básico e no Premium"}</span></div></article>)}</div>
       <p className="larg mini">Telas com conteúdo de exemplo.</p></section>
     <section className="faixa noite"><div className="estreito pilha g"><div className="pilha"><h2>O que está acontecendo com você?</h2><p>Toque na sua situação e veja qual ferramenta usar.</p></div>
@@ -78,15 +80,15 @@ export function InicioRelacao({ foto, titulo, texto, comprar }: { foto: string; 
       <ul className="entregas">{ENTREGAS.map(([t, d, pr]) => <li key={t}><b>{t}</b><span>{d}</span>{pr && <em>Premium</em>}</li>)}</ul>
       <div>{cta}</div></div></section>
     <section className="faixa" id="planos"><div className="estreito pilha"><h2>Descubra ainda hoje</h2>
-      <Planos botao={(p, t) => comprar(p, t, "bt")} basico={["Ponto de virada, com mapa e três cartas", "Intuição ou medo?", "O que mais pode explicar cada mudança", "Decifrador de mensagens", "Relatório em PDF"]}
-        premium={["Duas versões", "Antes de mandar", "Simulador de conversa", "Diário de 10 segundos", "Roteiro de conversa feito com as suas respostas", "Dossiê para separar fato de sensação", "Plano de 7 dias", "Mapas ilimitados, com histórico"]} />
+      <Planos botao={(p, t) => comprar(p, t, "bt")} basico={["Ponto de virada, com mapa e três cartas", "Intuição ou medo?", "O que mais pode explicar cada mudança", "Decifrador de mensagens", "A primeira missão de “Quem está tentando?”", "Relatório em PDF"]}
+        premium={["Duas versões", "Antes de mandar", "Simulador de conversa", "Diário de 10 segundos", "Roteiro de conversa feito com as suas respostas", "Dossiê para separar fato de sensação", "As 7 missões e o placar do esforço dele", "Mapas ilimitados, com histórico"]} />
       <p className="caixa"><span>Você tem medo da reação dele? Não precisa comprar nada. <a href="/ajuda">Veja como pedir ajuda</a> ou ligue 180, grátis, 24 horas.</span></p></div></section>
     <section className="faixa fim"><div className="estreito pilha"><h2>Dúvidas comuns</h2><div>{faq.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>{cta}</div></section>
     <BarraFixa acao={comprar("premium", "Descobrir agora", "bt")} />
   </main>;
 }
 
-export function CompletoDaRelacao({ r, acoes, dossie }: { r: RelatorioRelacao; acoes: ReactNode; dossie: ReactNode }) {
+export function CompletoDaRelacao({ r, acoes, missao, dossie }: { r: RelatorioRelacao; acoes: ReactNode; missao: ReactNode; dossie: ReactNode }) {
   return <main className="pilha g rev" style={{ paddingBottom: 56 }}>
     <section className="revela"><div className="estreito pilha">{r.marcas.length > 0 && <Mapa marcas={r.marcas} virada={r.virada} />}
       <div className="pilha surge" style={{ animationDelay: `${0.25 * r.marcas.length + 0.6}s` }}><h1>{r.titulo}</h1><p className="lide">{r.frase}</p><div className="acoes">{acoes}</div></div></div></section>
@@ -94,6 +96,7 @@ export function CompletoDaRelacao({ r, acoes, dossie }: { r: RelatorioRelacao; a
       {r.primeiro && r.palpite && <Cartas cartas={[
         { frente: "Seu palpite estava certo?", verso: r.palpite }, { frente: "O que veio primeiro?", verso: r.primeiro },
         r.conversa ? { frente: "O que perguntar a ele?", verso: `“${r.conversa.perguntas[0]}”` } : { frente: "Pode ser outra coisa?", verso: r.mudou[0].outra }]} />}
+      {missao}
       {r.resumo.length > 0 && <section className="pilha"><h2>O que isso quer dizer</h2>{r.resumo.map((t) => <p key={t}>{t}</p>)}</section>}
       {r.mudou.length > 0 && <section><h2 style={{ marginBottom: 14 }}>Na ordem em que apareceu</h2>
         <ol className="dias ordem">{r.mudou.map((m, i) => <li key={m.nome}><b>{i + 1}</b><div><h3>{m.nome}</h3><p className="quando">{m.quando}</p><p>{m.texto}</p><p className="suave">Outra explicação: {m.outra}</p></div></li>)}</ol></section>}
@@ -103,7 +106,6 @@ export function CompletoDaRelacao({ r, acoes, dossie }: { r: RelatorioRelacao; a
       {r.conversa && <section className="pilha"><h2>Roteiro da conversa</h2><h3>Perguntas para o seu caso</h3>{r.conversa.perguntas.map((p) => <p className="caixa" key={p}>{p}</p>)}
         <ol className="dias ordem">{r.conversa.passos.map((p, i) => <li key={p.nome}><b>{i + 1}</b><div><h3>{p.nome}</h3><p className="suave">{p.texto}</p></div></li>)}</ol></section>}
       {dossie}
-      {r.plano && <section><h2 style={{ marginBottom: 14 }}>Plano de 7 dias</h2><ol className="dias">{r.plano.map((d, i) => <li key={d.nome}><b>Dia {i + 1}</b><div><h3>{d.nome}</h3><p className="suave">{d.texto}</p></div></li>)}</ol></section>}
       <p className="mini">{AVISO_RELACAO} Se em algum momento você sentir medo dele, ligue 180. É grátis e funciona 24 horas.</p>
     </div>
   </main>;

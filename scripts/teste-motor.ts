@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { PERGUNTAS, type Respostas } from "../lib/quiz";
 import { ITENS, MEDO, notasValidas, relatorioRelacao, revelacao } from "../lib/relacao";
 import { ENSAIOS, balanca, comparar, conferir, MENSAGENS, entradaValida, leituraDiario } from "../lib/ferramentas";
+import { fechamento, missoes, placar } from "../lib/missoes";
 import { respostasValidas } from "../lib/testes";
 import { parcial, relatorio } from "../lib/motor";
 import { gerarPdf, gerarPdfRelacao } from "../lib/pdf";
@@ -74,6 +75,10 @@ async function main() {
   assert.deepEqual([conferir("Você nunca me responde! Quem é ela??", 15).tipo, conferir("Você é um mentiroso", 15).tipo, conferir("Na quinta você sumiu. Fiquei preocupada. Queria entender o que aconteceu.", 15).tipo, conferir("quero morrer", 15).tipo], ["ajuste", "segure", "ok", "risco"]);
   assert.equal(conferir("Na quinta você sumiu. Fiquei preocupada. Queria entender.", 2).tipo, "ajuste");
   assert.deepEqual(comparar({ onde: "No trabalho", quem: "o João", hora: "22 horas", oque: "" }, { onde: "na casa do irmão", quem: "João e Ana", hora: "22h", oque: "jantou" }).map((c) => c.res), ["difere", "bate", "bate", "falta"]);
+  for (const x of [misto, rel(0, 0), rel(2, 5), rel(3, 1, { reacao: 2 })]) { const l = missoes(x); assert.equal(l.length, 7); assert.ok(l.every((m) => !/undefined|null/.test(m.acao))); assert.deepEqual(l.map((m) => m.dele), [true, false, true, true, false, true, false]); }
+  const f = (...n: number[]) => n.map((r) => ({ r, dia: "2026-01-01" }));
+  assert.deepEqual([placar(f(0, 0, 1, 0)), placar([])], [{ sim: 2, total: 3 }, { sim: 0, total: 0 }]);
+  assert.deepEqual([f(0, 1, 0, 0, 1, 2, 0), f(0, 0, 2, 2, 0, 2, 0), f(2, 0, 1, 1, 0, 2, 0)].map((x) => fechamento(x)[0]), ["Ele está tentando", "Ele tenta às vezes", "Nesta semana, só você tentou"]);
   console.log("Motor e PDF: tudo certo");
 }
 main();
