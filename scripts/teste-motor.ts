@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { PERGUNTAS, type Respostas } from "../lib/quiz";
 import { ITENS, MEDO, notasValidas, relatorioRelacao, revelacao } from "../lib/relacao";
 import { ENSAIOS, balanca, comparar, conferir, MENSAGENS, entradaValida, leituraDiario } from "../lib/ferramentas";
+import { analisar, conversaExemplo, lerConversa, participantes, textoDoArquivo } from "../lib/conversa";
+import { deflateRawSync } from "node:zlib";
 import { fechamento, missoes, placar } from "../lib/missoes";
 import { respostasValidas } from "../lib/testes";
 import { parcial, relatorio } from "../lib/motor";
@@ -79,6 +81,27 @@ async function main() {
   const f = (...n: number[]) => n.map((r) => ({ r, dia: "2026-01-01" }));
   assert.deepEqual([placar(f(0, 0, 1, 0)), placar([])], [{ sim: 2, total: 3 }, { sim: 0, total: 0 }]);
   assert.deepEqual([f(0, 1, 0, 0, 1, 2, 0), f(0, 0, 2, 2, 0, 2, 0), f(2, 0, 1, 1, 0, 2, 0)].map((x) => fechamento(x)[0]), ["Ele está tentando", "Ele tenta às vezes", "Nesta semana, só você tentou"]);
+  // Raio-X
+  const ex = conversaExemplo(Date.UTC(2026, 11, 28)), msgs = lerConversa(ex), rx = analisar(msgs, "Eu", "Ele");
+  assert.deepEqual([rx.estado, rx.virada, rx.dela.filter((x) => x.pior).length < 2], ["esfriou", "2026-09", true]);
+  assert.equal(analisar(msgs, "Ele", "Eu").virada === rx.virada && analisar(msgs, "Ele", "Eu").estado === "esfriou", false); // trocar os papéis muda o resultado
+  // Mesma conversa no formato do iPhone, com segundos e marcas invisíveis; no formato americano; e com o tempo invertido
+  const ios = ex.replace(/^(\S+) (\S+) - /gm, "\u200e[$1, $2:07] "), us = ex.replace(/^(\d+)\/(\d+)\/20(\d+) (\d+):(\d+) - /gm, (_, d, m, a, h, mi) => `${+m}/${+d}/${a}, ${+h % 12 || 12}:${mi}\u202f${+h < 12 ? "AM" : "PM"} - `);
+  for (const f of [ios, us]) assert.deepEqual(analisar(lerConversa(f), "Eu", "Ele"), rx);
+  const estavel = msgs.filter((m) => m.t < Date.UTC(2026, 8, 1)), re = analisar(estavel, "Eu", "Ele");
+  assert.deepEqual([re.estado, re.virada], ["parecida", null]);
+  const inv = msgs.map((m) => ({ ...m, t: Date.UTC(2026, 11, 28) + Date.UTC(2026, 2, 1) - m.t })).reverse();
+  assert.equal(analisar(inv, "Eu", "Ele").estado, "melhorou");
+  assert.equal(analisar(msgs.filter((m) => m.t < Date.UTC(2026, 4, 1)), "Eu", "Ele").estado, "curta");
+  assert.throws(() => participantes(lerConversa("oi")), /Não reconheci/);
+  assert.throws(() => participantes([...msgs, ...msgs.slice(0, 200).map((m) => ({ ...m, de: "Tia" }))]), /grupo/);
+  assert.equal(lerConversa("01/02/2026 10:00 - As mensagens são protegidas.\n01/02/2026 10:01 - Ana: oi\nsegunda linha").map((m) => m.txt).join(), "oi\nsegunda linha");
+  const zip = (t: string) => { const c = deflateRawSync(Buffer.from(t)), n = Buffer.from("_chat.txt"), l = Buffer.alloc(30), d = Buffer.alloc(46), e = Buffer.alloc(22);
+    l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(n.length, 26); d.writeUInt32LE(0x02014b50, 0); d.writeUInt16LE(8, 10); d.writeUInt32LE(c.length, 20); d.writeUInt16LE(n.length, 28); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(1, 10); e.writeUInt32LE(30 + n.length + c.length, 16);
+    return new Blob([l, n, c, d, n, e]); };
+  assert.equal(await textoDoArquivo(zip(ex)), ex);
+  writeFileSync("/tmp/conversa-teste.txt", ios);
+  console.log(rx.titulo, "|", rx.frase, rx.dele.map((x) => `${x.nome}: ${x.antes} > ${x.depois}`), rx.dela.length, rx.apagadas);
   console.log("Motor e PDF: tudo certo");
 }
 main();

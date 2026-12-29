@@ -12,6 +12,7 @@ Sistema pago sobre relacionamento. Nada do sistema aparece antes da confirmaçã
 | Intuição ou medo? | Sim | Sim |
 | Decifrar mensagem | Sim | Sim |
 | Quem está tentando? (missões) | 1 missão | 7 missões |
+| Raio-X da conversa (WhatsApp) | Não | Sim |
 | Duas versões | Não | Sim |
 | Antes de mandar | Não | Sim |
 | Ensaiar a conversa | Não | Sim |
@@ -47,6 +48,7 @@ Feito em Next.js, com Supabase (banco), Resend (e-mail) e Vercel (hospedagem).
 | Preços e nome | `lib/config.ts` (o valor cobrado é o da Cakto) |
 | Perguntas, pontos e leitura dos sinais | `lib/quiz.ts` |
 | Cenas, mapa e as 17 frases de entrada | `lib/relacao.ts` |
+| Raio-X da conversa | `lib/conversa.ts` (roda só no aparelho da cliente) |
 | As 7 missões | `lib/missoes.ts` |
 | Mensagens, simulador e diário | `lib/ferramentas.ts` |
 | Faixas, regras, plano de 7 dias e mensagens | `lib/motor.ts` |

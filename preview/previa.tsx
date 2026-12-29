@@ -6,6 +6,7 @@ import { Dossie, SairRapido } from "../components/Dossie";
 import { Decifrar, Diario, Ensaio } from "../components/Ferramentas";
 import { DuasVersoes, Intuicao, Mandar } from "../components/Ferramentas2";
 import { Missoes } from "../components/Missoes";
+import { RaioX } from "../components/RaioX";
 import { Historico, type ItemHistorico } from "../components/Historico";
 import { Inicio } from "../components/Inicio";
 import { Rodape, Seta, Topo } from "../components/Pecas";
@@ -24,7 +25,7 @@ import { missoes, type Feita } from "../lib/missoes";
 import type { Teste } from "../lib/testes";
 declare const VIDEOS_PREVIA: Record<string, string>, FOTO_EX: string, FOTO_RELACAO: string;
 
-type Tela = "inicio" | "quiz" | "pagar" | "completo" | "central" | "decifrar" | "ensaio" | "diario" | "intuicao" | "versoes" | "mandar" | "ajuda" | "aviso";
+type Tela = "inicio" | "quiz" | "pagar" | "completo" | "central" | "decifrar" | "ensaio" | "diario" | "raio-x" | "intuicao" | "versoes" | "mandar" | "ajuda" | "aviso";
 const data = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 const EXEMPLOS: ItemHistorico[] = [
   { id: "ex-r", teste: "relacao", criado_em: data(32), respostas: { reacao: 1, fase: 3, palpite: 2, conversa: 3, conversa_quando: 2, resposta: 2, resposta_quando: 2, assunto: 0, recado: 0, historias: 0, combinado: 0, irrita: 1, esquece: 0, celular: 3, celular_quando: 3, some: 2, some_quando: 2, novidades: 0, dinheiro: 0, carinho: 2, carinho_quando: 1, sozinho: 0, planos: 1, repara: 2, repara_quando: 2 } },
@@ -60,7 +61,7 @@ function App() {
   const pdf = <button className="bt" onClick={() => avisar("O PDF é gerado no site publicado. Na conversa vai um exemplo pronto para você abrir.")}>Baixar PDF</button>;
   const cta = <a className="cta" href="#planos"><span>Liberar minha análise</span><Seta /></a>;
 
-  return <div className={rel || ["central", "decifrar", "ensaio", "diario", "intuicao", "versoes", "mandar"].includes(tela) ? "rel" : ""} onClickCapture={links}>
+  return <div className={rel || ["central", "decifrar", "ensaio", "diario", "raio-x", "intuicao", "versoes", "mandar"].includes(tela) ? "rel" : ""} onClickCapture={links}>
     <div style={{ background: "#fff", color: "#111", padding: "10px 20px", fontSize: 14, display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "center" }}>
       <b>Prévia, pagamento simulado</b>
       <label style={{ fontWeight: 500 }}>Página: <select value={rel ? String(g) : "ex"} style={{ font: "16px sans-serif", minHeight: 40, maxWidth: 260, color: "#111", background: "#fff", border: "1px solid #777", borderRadius: 8 }}
@@ -77,7 +78,7 @@ function App() {
       : <ResultadoCompleto r={relatorio(atual.respostas, plano)} acoes={pdf} />)}
     {tela === "central" && <main className="larg quiz pilha g"><h1>Por onde você quer começar?</h1><Central plano={plano} livres={1} foco={teste} />
       <section className="pilha" id="mapas"><h2>Suas análises</h2><p className="mini">As duas mais antigas são exemplos.</p><Historico itens={itens} abrir={(id, c) => <button onClick={() => abrir(id)}>{c}</button>} /></section></main>}
-    {tela === "decifrar" && <Decifrar />}{tela === "ensaio" && <Ensaio />}{tela === "intuicao" && <Intuicao />}{tela === "versoes" && <DuasVersoes />}{tela === "mandar" && <Mandar />}
+    {tela === "decifrar" && <Decifrar />}{tela === "ensaio" && <Ensaio />}{tela === "raio-x" && <RaioX />}{tela === "intuicao" && <Intuicao />}{tela === "versoes" && <DuasVersoes />}{tela === "mandar" && <Mandar />}
     {tela === "diario" && <><p className="estreito mini">Dias de exemplo já preenchidos.</p><Diario inicial={DIAS} salvar={async () => {}} /></>}
     {tela === "aviso" && <main className="estreito quiz pilha"><h2>{aviso}</h2><div><a className="bt" href="/">Voltar ao início</a></div></main>}
     <Rodape />

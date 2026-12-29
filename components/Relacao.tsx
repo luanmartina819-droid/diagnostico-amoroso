@@ -3,11 +3,14 @@ import { GARANTIA_DIAS, PLANOS, type Plano } from "@/lib/config";
 import { AVISO_RELACAO, marcasDe, type RelatorioRelacao } from "@/lib/relacao";
 import { Cartas } from "./Cartas";
 import { BarraFixa, Cadeado, Cena, Lacuna, Raspadinha, Toque, Versoes } from "./Venda";
+import { analisar, conversaExemplo, lerConversa } from "@/lib/conversa";
 import { Mapa } from "./Mapa";
+import { Linhas } from "./RaioX";
 import { Barra, Planos, Seta } from "./Pecas";
 
 const EXEMPLO = marcasDe({ carinho: 2, carinho_quando: 1, conversa: 3, conversa_quando: 2, celular: 3, celular_quando: 2, planos: 2, planos_quando: 2, some: 2, some_quando: 2, resposta: 2, resposta_quando: 3 });
 
+const DEMO = analisar(lerConversa(conversaExemplo(Date.UTC(2026, 11, 28))), "Eu", "Ele");
 const Preso = () => <p className="tranca"><Cadeado /><i /><i /></p>;
 /** Amostras das telas do sistema. O conteúdo é de exemplo. */
 const TELAS: { nome: string; texto: string; premium?: boolean; tela: ReactNode }[] = [
@@ -26,7 +29,7 @@ const TELAS: { nome: string; texto: string; premium?: boolean; tela: ReactNode }
 const CENAS = [["online", "Ele disse que ia dormir", "Ele dá boa noite às 23:08 e aparece online às 01:12"], ["digita", "A pergunta que você apaga", "Ela digita três perguntas, apaga todas e manda só boa noite"], ["versoes", "A história que mudou", "Na segunda ele conta uma versão e na quinta conta outra"]];
 /** O que a cliente leva, em uma linha cada. */
 const ENTREGAS: [string, string, boolean][] = [
-  ["Mapa do ponto de virada", "a época em que tudo começou a mudar", false], ["3 cartas para abrir", "o que veio primeiro e se você acertou", false],
+  ["Raio-X da conversa", "o mês em que o WhatsApp de vocês mudou", true], ["Mapa do ponto de virada", "a época em que tudo começou a mudar", false], ["3 cartas para abrir", "o que veio primeiro e se você acertou", false],
   ["Relatório em PDF", "para guardar e reler com calma", false], ["10 mensagens decifradas", "três leituras e uma resposta para cada", false],
   ["Teste Intuição ou medo?", "quanto da dúvida é fato", false], ["Comparador de versões", "marca o que não bate na história dele", true],
   ["Conferência de mensagem", "como o textão vai soar antes de mandar", true], ["9 momentos de treino", "ele foge, se irrita ou nega, e você responde", true],
@@ -38,6 +41,7 @@ const DOIS = "No Básico e no Premium", SO = "No Premium";
 const CASOS: [string, string, string[], string][] = [
   ["Ele mudou e eu não sei quando começou", "Ponto de virada", ["Dê um palpite sobre o que mudou primeiro.", "Passe por 16 cenas e marque o que é novo.", "Veja no mapa quais mudanças começaram juntas."], DOIS],
   ["Quero saber se ele também está tentando", "Quem está tentando?", ["Vire a carta do dia depois do seu mapa.", "Faça a missão na vida real.", "Volte, conte o que aconteceu e veja o placar."], "A primeira no Básico, as 7 no Premium"],
+  ["Acho que a nossa conversa esfriou", "Raio-X da conversa", ["Exporte a conversa do WhatsApp, sem mídia.", "Escolha o arquivo no sistema.", "Veja o mês em que mudou, com antes e depois."], SO],
   ["Não sei se é coisa da minha cabeça", "Intuição ou medo?", ["Pense na dúvida que não sai da sua cabeça.", "Responda oito frases com um toque.", "Veja quanto é fato, quanto é medo e o que fazer."], DOIS],
   ["Ele mandou uma mensagem estranha", "Decifrar mensagem", ["Toque na frase mais parecida com a dele.", "Abra as três leituras, uma por vez.", "Use a resposta sugerida, do seu jeito."], DOIS],
   ["Ele contou a história de dois jeitos", "Duas versões", ["Anote o que ele disse na primeira vez.", "Anote o que ele disse depois.", "Veja o que não bate e como perguntar sem acusar."], SO],
@@ -53,6 +57,7 @@ export function InicioRelacao({ foto, titulo, texto, comprar }: { foto: string; 
     ["Isso descobre se ele está me traindo?", "Não, e nenhum sistema consegue. O mapa mostra quando as coisas mudaram, o que mais pode explicar cada uma e o que perguntar para ele."],
     ["Quando eu recebo o acesso?", "Assim que o pagamento é confirmado. O sistema abre na mesma página e o link também chega no seu e-mail."],
     ["Ele vai ficar sabendo?", "O sistema não entra em contato com ele nem pede o nome dele. O recibo e o link chegam no seu e-mail e a cobrança aparece no seu extrato. Se ele tem acesso ao seu celular ou às suas contas, leve isso em conta."],
+    ["Vocês leem a minha conversa do WhatsApp?", "Não. O Raio-X lê o arquivo na tela do seu aparelho. Ele não é enviado para nós nem fica salvo."],
     ["E se eu não gostar?", `Você tem ${GARANTIA_DIAS} dias para pedir o dinheiro de volta.`],
   ];
   return <main>
@@ -61,11 +66,14 @@ export function InicioRelacao({ foto, titulo, texto, comprar }: { foto: string; 
       <div className="avisos" aria-hidden="true"><span>Online às 01:12</span><span>Mensagem apagada</span><span>Quem é essa?</span></div>
       <div className="capa-texto pilha larg"><h1>{titulo}</h1><p className="lide">{texto}</p><Lacuna />{cta}<p className="mini garante">Abre na hora. {GARANTIA_DIAS} dias de garantia. {comprar("basico", `Ou só o Básico, R$ ${PLANOS.basico.preco}`, "")}</p></div></section>
     <section className="faixa noite"><div className="estreito pilha g"><h2>Tem uma pergunta aqui embaixo</h2><Raspadinha acao={comprar("premium", `Ver a ordem, R$ ${PLANOS.premium.preco}`, "bt forte")} /></div></section>
+    <section className="faixa clara"><div className="larg dupla"><div className="pilha g"><h2>O WhatsApp de vocês sabe o mês em que mudou</h2><p className="lide">Suba a conversa e o Raio-X mede tudo: quem puxa assunto, quanto ele demora, o tamanho das respostas e o carinho.</p>
+      <p><b>A conversa não sai do seu celular.</b> Ela é lida na sua tela, e ninguém recebe.</p><div>{comprar("premium", `Fazer meu raio-x, R$ ${PLANOS.premium.preco}`, "bt escuro")}</div></div>
+      <figure className="prova"><p className="tit">{DEMO.titulo}</p><Linhas meses={DEMO.meses} medida="resposta" virada={DEMO.virada} /><figcaption className="mini">Tempo de resposta. Conversa inventada, como exemplo.</figcaption></figure></div></section>
     <section className="faixa pilha g"><div className="larg"><h2>Qual dessas noites já foi a sua?</h2></div>
       <div className="telas cenas" tabIndex={0} role="region" aria-label="Cenas em vídeo">{CENAS.map(([n, t, d]) => <article key={n}><Cena nome={n} descricao={d} /><h3>{t}</h3></article>)}</div></section>
     <section className="faixa noite"><div className="estreito pilha g"><h2>Tem coisa que não bate</h2><Versoes acao={comprar("premium", `Quero descobrir, R$ ${PLANOS.premium.preco}`, "bt forte")} /></div></section>
     <section className="faixa clara"><div className="larg pilha g"><h2>Qual dessas você já recebeu?</h2><Toque acao={comprar("premium", `Destrancar por R$ ${PLANOS.premium.preco}`, "bt")} /></div></section>
-    <section className="faixa pilha g"><div className="larg pilha"><h2>Um sistema com 9 ferramentas</h2><p className="lide">Todas trabalham com o que você viveu. Abrem na hora em que o pagamento é confirmado.</p></div>
+    <section className="faixa pilha g"><div className="larg pilha"><h2>Um sistema com 10 ferramentas</h2><p className="lide">Todas trabalham com o que você viveu. Abrem na hora em que o pagamento é confirmado.</p></div>
       <div className="telas" tabIndex={0} role="region" aria-label="Telas do sistema">{TELAS.map((t) => <article key={t.nome}><div className="fone" aria-hidden="true">{t.tela}</div><div><h3>{t.nome}</h3><p>{t.texto}</p><span className="so">{t.premium ? "No Premium" : "No Básico e no Premium"}</span></div></article>)}</div>
       <p className="larg mini">Telas com conteúdo de exemplo.</p></section>
     <section className="faixa noite"><div className="estreito pilha g"><div className="pilha"><h2>O que está acontecendo com você?</h2><p>Toque na sua situação e veja qual ferramenta usar.</p></div>
@@ -81,7 +89,7 @@ export function InicioRelacao({ foto, titulo, texto, comprar }: { foto: string; 
       <div>{cta}</div></div></section>
     <section className="faixa" id="planos"><div className="estreito pilha"><h2>Descubra ainda hoje</h2>
       <Planos botao={(p, t) => comprar(p, t, "bt")} basico={["Ponto de virada, com mapa e três cartas", "Intuição ou medo?", "O que mais pode explicar cada mudança", "Decifrador de mensagens", "A primeira missão de “Quem está tentando?”", "Relatório em PDF"]}
-        premium={["Duas versões", "Antes de mandar", "Simulador de conversa", "Diário de 10 segundos", "Roteiro de conversa feito com as suas respostas", "Dossiê para separar fato de sensação", "As 7 missões e o placar do esforço dele", "Mapas ilimitados, com histórico"]} />
+        premium={["Raio-X da conversa do WhatsApp", "Duas versões", "Antes de mandar", "Simulador de conversa", "Diário de 10 segundos", "Roteiro de conversa feito com as suas respostas", "Dossiê para separar fato de sensação", "As 7 missões e o placar do esforço dele", "Mapas ilimitados, com histórico"]} />
       <p className="caixa"><span>Você tem medo da reação dele? Não precisa comprar nada. <a href="/ajuda">Veja como pedir ajuda</a> ou ligue 180, grátis, 24 horas.</span></p></div></section>
     <section className="faixa fim"><div className="estreito pilha"><h2>Dúvidas comuns</h2><div>{faq.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>{cta}</div></section>
     <BarraFixa acao={comprar("premium", "Descobrir agora", "bt")} />
