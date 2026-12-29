@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { PERGUNTAS, type Respostas } from "../lib/quiz";
+import { ITENS, MEDO, notasValidas, relatorioRelacao, revelacao } from "../lib/relacao";
+import { ENSAIOS, balanca, comparar, conferir, MENSAGENS, entradaValida, leituraDiario } from "../lib/ferramentas";
+import { respostasValidas } from "../lib/testes";
+import { parcial, relatorio } from "../lib/motor";
+import { gerarPdf, gerarPdfRelacao } from "../lib/pdf";
+import { writeFileSync } from "node:fs";
+
+const monta = (alto: boolean, ctx: Partial<Respostas> = {}) => ({
+  ...Object.fromEntries(PERGUNTAS.map((q) => {
+    if (q.bloco === "contexto") return [q.id, 0];
+    const ps = q.opcoes.map((o) => o.p ?? 0);
+    return [q.id, ps.indexOf(alto ? Math.max(...ps) : 0)];
+  })), ...ctx } as Respostas);
+
+async function main() {
+  assert.equal(PERGUNTAS.length, 15);
+  const max = monta(true), min = monta(false);
+  const fora: unknown = { ...max, tempo: 9 };
+  assert.ok(respostasValidas("ex", max) && !respostasValidas("ex", {}) && !respostasValidas("relacao", max) && !respostasValidas("ex", fora));
+  assert.deepEqual([parcial(max).pontos, parcial(max).max, relatorio(max, "basico").faixa], [33, 33, "fortes"]);
+  assert.deepEqual([parcial(min).pontos, relatorio(min, "basico").faixa, relatorio(min, "basico").sinais.length], [0, "poucos", 0]);
+  // Limites exatos das faixas
+  const com = (alvo: number) => {
+    const r = { ...min }; let s = 0;
+    for (const q of PERGUNTAS.filter((q) => q.bloco !== "contexto")) {
+      const op = q.opcoes.map((o, i) => [o.p ?? 0, i]).filter(([p]) => p <= alvo - s).sort((a, b) => b[0] - a[0])[0];
+      r[q.id] = op[1]; s += op[0];
+    }
+    assert.equal(s, alvo); return relatorio(r, "basico").faixa;
+  };
+  assert.deepEqual([10, 11, 21, 22].map(com), ["poucos", "mistos", "mistos", "fortes"]);
+  // Pedido de distância, bloqueio ou namoro: nunca sugere contato, nem com pontuação máxima
+  for (const ctx of [{ distancia: 1 }, { distancia: 2 }, { alguem: 1 }] as Partial<Respostas>[]) {
+    const rel = relatorio(monta(true, ctx), "premium");
+    assert.equal(rel.mensagens, null); assert.match(rel.plano!.titulo, /seguir em frente/);
+  }
+  assert.equal(relatorio(max, "premium").mensagens!.length, 4);
+  assert.deepEqual([relatorio(max, "basico").plano, relatorio(max, "basico").mensagens], [null, null]);
+  for (const [i, r] of [relatorio(max, "premium"), relatorio(min, "basico"), relatorio(monta(true, { distancia: 2 }), "premium")].entries()) {
+    const pdf = await gerarPdf(r, new Date());
+    if (process.env.SAIDA_PDF) writeFileSync(`${process.env.SAIDA_PDF}/exemplo-${i}.pdf`, pdf);
+  }
+  // "O que mudou nele?"
+  const rel = (op: number, quando: number, ctx: Partial<Respostas> = {}) => ({ reacao: 0, fase: 0, palpite: 0,
+    ...Object.fromEntries(ITENS.flatMap((i) => (op >= 2 ? [[i.id, op], [`${i.id}_quando`, quando]] : [[i.id, op]]))), ...ctx } as Respostas);
+  assert.equal(ITENS.length, 16);
+  assert.ok(ITENS.every((i, n) => i.bloco === ["comunicacao", "confianca", "transparencia", "conexao"][Math.floor(n / 4)]));
+  assert.ok(respostasValidas("relacao", rel(3, 1)) && respostasValidas("relacao", rel(0, 0)) && !respostasValidas("ex", rel(3, 1)));
+  assert.ok(!respostasValidas("relacao", rel(3, 1, { reacao: MEDO })) && !respostasValidas("relacao", rel(3, 6)) && !respostasValidas("relacao", rel(0, 0, { celular: 3 })));
+  assert.deepEqual([0, 1, 2, 3].map((o) => revelacao(rel(o, 1)).pontos), [0, 0, 32, 48]); // "sempre foi assim" não pontua
+  assert.match(revelacao(rel(2, 2)).titulo, /^Todas as 16 mudanças começaram na mesma época/);
+  assert.match(revelacao(rel(2, 5)).titulo, /16 mudanças, sem data/);
+  assert.match(revelacao(rel(0, 0)).titulo, /Nada parece novo/);
+  assert.match(revelacao(rel(0, 0, { carinho: 2, carinho_quando: 0 })).titulo, /Uma mudança se destaca/);
+  const misto = rel(0, 0, { fase: 3, reacao: 1, palpite: 2, carinho: 2, carinho_quando: 1, conversa: 3, conversa_quando: 2, resposta: 2, resposta_quando: 2, some: 2, some_quando: 2, repara: 2, repara_quando: 2, celular: 3, celular_quando: 3, irrita: 1, planos: 1 });
+  const v = revelacao(misto);
+  assert.deepEqual([v.titulo, v.virada, v.marcas[0].id], ["4 das 6 mudanças começaram na mesma época", 2, "carinho"]);
+  assert.match(v.palpite!, /^Não foi o que você pensava/); assert.match(revelacao({ ...misto, palpite: 3 }).palpite!, /^Você acertou/);
+  assert.deepEqual([relatorioRelacao(misto, "basico").conversa, relatorioRelacao(misto, "basico").plano], [null, null]);
+  assert.ok(notasValidas([{ tipo: "sei", texto: "ok" }]) && !notasValidas([{ tipo: "toString", texto: "x" }]) && !notasValidas([{ tipo: "sei", texto: " " }]));
+  const notas = notasValidas([{ tipo: "sei", texto: "Na terça ele chegou às 23h e não avisou 😢" }, { tipo: "percebo", texto: "Ele parece distante" }, { tipo: "esclarecer", texto: "Por que o horário do trabalho mudou?" }, { tipo: "sei", texto: "x".repeat(300) }])!;
+  await gerarPdfRelacao(relatorioRelacao(misto, "premium"), notas, new Date()); // texto longo sem espaços não quebra o PDF
+  for (const [n, r2] of [["relacao", misto], ["vazio", rel(0, 0)]] as const) {
+    const pdf = await gerarPdfRelacao(relatorioRelacao(r2, "premium"), notas.slice(0, 3), new Date());
+    if (process.env.SAIDA_PDF) writeFileSync(`${process.env.SAIDA_PDF}/${n}.pdf`, pdf);
+  }
+  assert.ok(ENSAIOS.every((e) => e.rodadas.length === 3 && e.rodadas.every((r) => r.opcoes.filter((o) => o.abre).length === 1)));
+  assert.ok(MENSAGENS.every((m) => m.leituras.length === 3) && entradaValida({ nota: 3, fato: "" }) && !entradaValida({ nota: 4 }) && !entradaValida(null));
+  const d = (n: number[]) => leituraDiario(n.map((nota, i) => ({ dia: `2026-01-${10 + i}`, nota, fato: "" })));
+  assert.match(d([1]), /mais 5 dias/); assert.match(d([0, 0, 0, 2, 2, 2]), /melhores/); assert.match(d([3, 3, 3, 1, 1, 1]), /difíceis/); assert.match(d([1, 1, 1, 1, 1, 1]), /parecidos/);
+  assert.deepEqual([[2,0,2,0,2,0,2,0],[0,2,0,2,0,2,0,2],[2,2,2,2,2,2,2,2],[0,0,0,0,0,0,0,0]].map((r) => balanca(r).titulo), ["Tem fato aí", "O medo está falando mais alto", "São os dois ao mesmo tempo", "Ainda é só uma sensação"]);
+  assert.deepEqual([conferir("Você nunca me responde! Quem é ela??", 15).tipo, conferir("Você é um mentiroso", 15).tipo, conferir("Na quinta você sumiu. Fiquei preocupada. Queria entender o que aconteceu.", 15).tipo, conferir("quero morrer", 15).tipo], ["ajuste", "segure", "ok", "risco"]);
+  assert.equal(conferir("Na quinta você sumiu. Fiquei preocupada. Queria entender.", 2).tipo, "ajuste");
+  assert.deepEqual(comparar({ onde: "No trabalho", quem: "o João", hora: "22 horas", oque: "" }, { onde: "na casa do irmão", quem: "João e Ana", hora: "22h", oque: "jantou" }).map((c) => c.res), ["difere", "bate", "bate", "falta"]);
+  console.log("Motor e PDF: tudo certo");
+}
+main();
